@@ -1,4 +1,4 @@
-import { http } from "@/services/axios"
+import { http } from "@/lib/http"
 import { useMutation } from "@tanstack/react-query"
 
 export const useSaveThread = () => {

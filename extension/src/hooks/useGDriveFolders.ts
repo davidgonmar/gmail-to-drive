@@ -1,6 +1,6 @@
 import { GDriveFolder } from "@/common/GDriveFolder"
 import { useGoogleAuth } from "@/hooks/useGoogleAuth"
-import { http } from "@/services/axios"
+import { http } from "@/lib/http"
 import { useQuery } from "@tanstack/react-query"
 import { useState } from "react"
 import { z } from "zod"

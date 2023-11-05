@@ -1,5 +1,5 @@
 import { config } from "@/config"
-import { http } from "@/services/axios"
+import { http } from "@/lib/http"
 import { useEffect, useState } from "react"
 
 import { useStorage } from "@plasmohq/storage/hook"
