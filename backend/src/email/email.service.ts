@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { Email, EmailWithAttachments } from './email.types';
 import puppeteer from 'puppeteer';
 import { simpleParser } from 'mailparser';
+import { promises as fs } from 'fs';
 
 @Injectable()
 export class EmailService {
@@ -42,13 +43,13 @@ export class EmailService {
             --text-secondary: #718096;
             --text-accent: #ffffff;
           }
-
           html, body {
             all: unset;
-            margin: 0;
-            padding: 0;
+            margin: 0!important;
+            padding: 0!important;
             font-family: Inter, sans-serif;
             background-color: white!important;
+          
           }
 
           *, *:before, *:after {
@@ -146,7 +147,7 @@ export class EmailService {
 
   public async extractEmailsFilesAndData(emls: string[]) {
     const browser = await puppeteer.launch({
-      headless: true,
+      headless: false,
       defaultViewport: {
         width: 1080,
         height: 1080,
@@ -167,29 +168,13 @@ export class EmailService {
       .join('');
 
     const htmlForRender = allHtml;
-    const page = await browser.newPage();
 
-    // open page in pc browser for testing purposes
+    const page = await browser.newPage();
 
     await page.setContent(htmlForRender, { timeout: 0 });
 
-    const scrollDimension = await page.evaluate(() => {
-      return {
-        width: document.querySelector('.content')?.scrollWidth || 0,
-        height: document.scrollingElement?.scrollHeight || 0,
-      };
-    });
-
-    await page.setViewport({
-      width: scrollDimension.width,
-      height: scrollDimension.height,
-    });
-
     const pdf = await page.pdf({
       printBackground: true,
-      width: scrollDimension.width,
-      height: scrollDimension.height + 180,
-      pageRanges: '1',
     });
 
     await browser.close();
