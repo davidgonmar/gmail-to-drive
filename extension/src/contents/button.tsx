@@ -1,19 +1,17 @@
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/toaster"
 import { toast } from "@/components/ui/use-toast"
-import { useSaveThread } from "@/hooks/mutations/useSaveThread"
-import { useGoogleAuth } from "@/hooks/useGoogleAuth"
-import { useSaveFolder } from "@/hooks/useSaveFolder"
+import { useGoogleAuth, useSaveFolder, useSaveThread } from "@/hooks"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import driveIcon from "data-base64:assets/drive-icon.png"
 import cssText from "data-text:@/style.css"
-import { Loader2, Save, Settings } from "lucide-react"
-import { useEffect, useState } from "react"
+import { Loader2, Settings } from "lucide-react"
 
 import { sendToBackground } from "@plasmohq/messaging"
 
+// ------------- PLASMO METHODS ----------------
 export const getInlineAnchor = async () => {
-  const el = document.querySelector(".iH.bzn > .G-tF > *")
+  const el = document.querySelector(".iH.bzn")
   return el
 }
 export const getStyle = () => {
@@ -22,6 +20,7 @@ export const getStyle = () => {
   style.textContent = _cssText
   return style
 }
+// ---------------------------------------------
 
 const getCurrentThreadId = () => {
   const el = document.querySelector(
@@ -31,18 +30,20 @@ const getCurrentThreadId = () => {
   return el?.dataset.threadPermId as string
 }
 
+const navigateToOptionsPage = async () => {
+  await sendToBackground({
+    body: {
+      type: "openOptionsPage"
+    },
+    name: "openOptionsPage" as never
+  })
+}
+
 function SaveButtonPopup() {
   const { saveFolder } = useSaveFolder()
   const saveThread = useSaveThread()
+  const _ = useGoogleAuth()
 
-  const navigateToOptionsPage = async () => {
-    await sendToBackground({
-      body: {
-        type: "openOptionsPage"
-      },
-      name: "openOptionsPage" as never
-    })
-  }
   const saveToGoogleDrive = async () => {
     const threadId = getCurrentThreadId()
     if (!threadId) return
@@ -58,14 +59,14 @@ function SaveButtonPopup() {
             description: "Email saved to google drive!"
           })
         },
-        onError: (error: any) => {
+        onError: async (error: any) => {
           if (error.response && error.response.status === 401) {
             toast({
               title: "Error",
               description: "Please login to continue!",
               variant: "destructive"
             })
-            navigateToOptionsPage()
+            await navigateToOptionsPage()
           } else toast({ title: "Error", description: error.message })
         }
       }
@@ -74,7 +75,7 @@ function SaveButtonPopup() {
 
   return (
     <>
-      <div className="flex flex-row  rounded-sm">
+      <div className="flex flex-row rounded-sm">
         <Toaster />
         <Button
           onClick={saveToGoogleDrive}

@@ -1,7 +1,4 @@
-import { Controller, Post, Body, Logger } from '@nestjs/common';
-import { GmailService } from './gmail/gmail.service';
-import { GDriveService } from './gdrive/gdrive.service';
-import { EmailService } from './email/email.service';
+import { Controller, Post, Body } from '@nestjs/common';
 import { Auth, User } from './auth/auth.guard';
 import { RequestUser } from './auth/auth.types';
 import { SaveThreadDto } from './dto/save-thread.dto';
