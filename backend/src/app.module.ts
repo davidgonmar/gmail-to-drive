@@ -8,6 +8,7 @@ import { EmailModule } from './email/email.module';
 import { AuthGuard } from './auth/auth.guard';
 import { ConfigModule } from '@nestjs/config';
 import * as Joi from 'joi';
+import { UserService } from './user/user.service';
 
 @Module({
   imports: [
@@ -24,6 +25,6 @@ import * as Joi from 'joi';
     }),
   ],
   controllers: [AppController],
-  providers: [GmailService, GDriveService, AuthService, AuthGuard],
+  providers: [GmailService, GDriveService, AuthService, AuthGuard, UserService],
 })
 export class AppModule {}

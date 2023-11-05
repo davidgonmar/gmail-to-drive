@@ -11,7 +11,7 @@ datasource db {
 }
 
 model User {
-  id          String @id @default(uuid())
-  email       String @unique
-  emailsSaved Int    @default(0)
+  id           String @id @default(uuid())
+  email        String @unique
+  threadsSaved Int    @default(0)
 }
