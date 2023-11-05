@@ -1,0 +1,29 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { GmailService } from './gmail/gmail.service';
+import { GDriveService } from './gdrive/gdrive.service';
+import { AuthService } from './auth/auth.service';
+import { DatabaseModule } from './database/database.module';
+import { EmailModule } from './email/email.module';
+import { AuthGuard } from './auth/auth.guard';
+import { ConfigModule } from '@nestjs/config';
+import * as Joi from 'joi';
+
+@Module({
+  imports: [
+    DatabaseModule,
+    EmailModule,
+    ConfigModule.forRoot({
+      envFilePath: '.env',
+      isGlobal: true,
+      validationSchema: Joi.object({
+        DATABASE_URL: Joi.string().required(),
+        GOOGLE_CLIENT_ID: Joi.string().required(),
+        GOOGLE_CLIENT_SECRET: Joi.string().required(),
+      }),
+    }),
+  ],
+  controllers: [AppController],
+  providers: [GmailService, GDriveService, AuthService, AuthGuard],
+})
+export class AppModule {}

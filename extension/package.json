@@ -1,0 +1,65 @@
+{
+  "name": "gmail-to-drive",
+  "displayName": "Gmail to drive",
+  "version": "0.0.1",
+  "description": "A basic Plasmo extension.",
+  "author": "davidgonmar",
+  "packageManager": "npm",
+  "scripts": {
+    "dev": "plasmo dev",
+    "build": "plasmo build",
+    "package": "plasmo package"
+  },
+  "alias": {
+    "lucide-react": "lucide-react/dist/esm/lucide-react.mjs"
+  },
+  "dependencies": {
+    "@plasmohq/messaging": "^0.5.0",
+    "@plasmohq/storage": "^1.6.1",
+    "@radix-ui/react-avatar": "^1.0.3",
+    "@radix-ui/react-label": "^2.0.2",
+    "@radix-ui/react-popover": "^1.0.6",
+    "@radix-ui/react-scroll-area": "^1.0.4",
+    "@radix-ui/react-separator": "^1.0.3",
+    "@radix-ui/react-slot": "^1.0.2",
+    "@radix-ui/react-toast": "^1.1.4",
+    "@tanstack/react-query": "^4.33.0",
+    "axios": "^1.4.0",
+    "class-variance-authority": "^0.7.0",
+    "clsx": "^2.0.0",
+    "lucide-react": "^0.262.0",
+    "plasmo": "^0.83.0",
+    "puro": "^0.8.4",
+    "react": "18.2.0",
+    "react-dom": "18.2.0",
+    "tailwind-merge": "^1.14.0",
+    "tailwindcss-animate": "^1.0.6",
+    "zod": "^3.22.4"
+  },
+  "devDependencies": {
+    "@plasmohq/prettier-plugin-sort-imports": "3.6.4",
+    "@types/chrome": "0.0.237",
+    "@types/node": "20.2.4",
+    "@types/react": "18.2.7",
+    "@types/react-dom": "18.2.4",
+    "autoprefixer": "^10.4.14",
+    "postcss": "^8.4.26",
+    "prettier": "2.8.8",
+    "tailwindcss": "^3.3.3",
+    "typescript": "5.0.4"
+  },
+  "manifest": {
+    "key": "$PLASMO_PUBLIC_CRX_PUBLIC_KEY",
+    "host_permissions": [
+      "https://*/*",
+      "http://*/*"
+    ],
+    "oauth2": {
+      "client_id": "$PLASMO_PUBLIC_OAUTH_CLIENT_ID",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/drive"
+      ]
+    }
+  }
+}
