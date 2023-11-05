@@ -54,6 +54,10 @@
       "https://*/*",
       "http://*/*"
     ],
+    "permissions": [
+      "identity",
+      "identity.email"
+    ],
     "oauth2": {
       "client_id": "$PLASMO_PUBLIC_OAUTH_CLIENT_ID",
       "scopes": [

@@ -4,6 +4,7 @@ import { toast } from "@/components/ui/use-toast"
 import { useSaveThread } from "@/hooks/mutations/useSaveThread"
 import { useGoogleAuth } from "@/hooks/useGoogleAuth"
 import { useSaveFolder } from "@/hooks/useSaveFolder"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import driveIcon from "data-base64:assets/drive-icon.png"
 import cssText from "data-text:@/style.css"
 import { Loader2, Save, Settings } from "lucide-react"
@@ -30,7 +31,7 @@ const getCurrentThreadId = () => {
   return el?.dataset.threadPermId as string
 }
 
-function IndexPopup() {
+function SaveButtonPopup() {
   const { saveFolder } = useSaveFolder()
   const saveThread = useSaveThread()
 
@@ -99,4 +100,12 @@ function IndexPopup() {
   )
 }
 
-export default IndexPopup
+const queryClient = new QueryClient()
+
+export default function OptionsPage() {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <SaveButtonPopup />
+    </QueryClientProvider>
+  )
+}
