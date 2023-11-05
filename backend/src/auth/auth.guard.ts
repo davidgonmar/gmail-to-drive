@@ -11,16 +11,12 @@ import { google } from 'googleapis';
 import { GoogleOAuth2Client } from './auth.types';
 
 import { z } from 'zod';
-const config = {
-  google: {
-    clientId: process.env.GOOGLE_CLIENT_ID,
-    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
-    redirectUri: process.env.GOOGLE_REDIRECT_URI,
-  },
-};
+import { AuthService } from './auth.service';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
+  constructor(private readonly authService: AuthService) {}
+
   private googleUserInfoResponseSchema = z.object({
     id: z.string(),
     email: z.string(),
@@ -48,7 +44,7 @@ export class AuthGuard implements CanActivate {
     let googleAuthClient: GoogleOAuth2Client;
     let userInfo: z.infer<typeof this.googleUserInfoResponseSchema>;
     try {
-      googleAuthClient = this.getGoogleAuthClient(token);
+      googleAuthClient = await this.authService.getGoogleAuthClient(token);
       const res = await google
         .oauth2({
           auth: googleAuthClient,
@@ -76,18 +72,6 @@ export class AuthGuard implements CanActivate {
       locale: userInfo.locale,
     };
     return true;
-  }
-
-  private getGoogleAuthClient(googleToken: string): GoogleOAuth2Client {
-    const googleAuthClient = new google.auth.OAuth2(
-      config.google.clientId,
-      config.google.clientSecret,
-      config.google.redirectUri,
-    );
-    googleAuthClient.setCredentials({
-      access_token: googleToken,
-    });
-    return googleAuthClient;
   }
 }
 
