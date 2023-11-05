@@ -9,5 +9,5 @@ const configSchema = z.object({
 export const config = configSchema.parse({
   publicCrxKey: process.env.PLASMO_PUBLIC_CRX_PUBLIC_KEY,
   oAuthClientId: process.env.PLASMO_PUBLIC_OAUTH_CLIENT_ID,
-  apiUrl: process.env.PLASMO_API_URL
+  apiUrl: process.env.PLASMO_PUBLIC_API_URL
 })

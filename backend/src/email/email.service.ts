@@ -144,7 +144,7 @@ export class EmailService {
     };
   }
 
-  public async getFilesFromEmls(emls: string[]) {
+  public async extractEmailsFilesAndData(emls: string[]) {
     const browser = await puppeteer.launch({
       headless: true,
       defaultViewport: {
@@ -197,6 +197,8 @@ export class EmailService {
     return {
       contentPdf: pdf,
       attachments: emails.map((email) => email.attachments).flat(),
+      subjects: emails.map((email) => email.subject),
+      dates: emails.map((email) => email.date),
     };
   }
 }

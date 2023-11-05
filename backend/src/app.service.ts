@@ -14,11 +14,13 @@ export class AppService {
     private readonly gDriveService: GDriveService,
   ) {}
 
-  private getFolderName(threadId: string): string {
-    return `Thread ${threadId}`;
+  private getThreadFolderName(subject: string): string {
+    return `Thread: ${subject}`;
   }
 
-  private threadFileName = 'Email content';
+  private threadFileName = 'content';
+
+  private attachmentsFolderName = 'attachments';
 
   private getDefaultAttachmentFileName(): string {
     return `Attachment ${uuid()}`;
@@ -42,22 +44,28 @@ export class AppService {
     );
 
     // Gets both the pdf and the attachments
-    const emailFiles = await this.emailService.getFilesFromEmls(emailEmls);
+    const thread = await this.emailService.extractEmailsFilesAndData(emailEmls);
 
     // This will create a folder for this specific thread inside the parent folder
     const threadFolderId = await this.gDriveService.createFolder(
-      this.getFolderName(threadId),
+      this.getThreadFolderName(thread.subjects[0]),
       parentFolderId,
       googleAuthClient,
     );
 
-    const uploadPromises = emailFiles.attachments.map((attachment) => {
+    // Upload all attachments to a folder inside the thread folder
+    const attachmentsFolderId = await this.gDriveService.createFolder(
+      this.attachmentsFolderName,
+      threadFolderId,
+      googleAuthClient,
+    );
+    const uploadPromises = thread.attachments.map((attachment) => {
       return this.gDriveService.uploadFile(
         attachment.filename || this.getDefaultAttachmentFileName(),
         attachment.content,
         googleAuthClient,
         attachment.contentType,
-        threadFolderId,
+        attachmentsFolderId,
       );
     });
 
@@ -65,7 +73,7 @@ export class AppService {
 
     await this.gDriveService.uploadFile(
       this.threadFileName,
-      emailFiles.contentPdf,
+      thread.contentPdf,
       googleAuthClient,
       this.pdfMimeType,
       threadFolderId,
