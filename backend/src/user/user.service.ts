@@ -1,9 +1,14 @@
 import { Injectable } from '@nestjs/common';
 import { DatabaseService } from 'src/database/database.service';
+import { DBTransactionClient } from 'src/database/database.types';
 
 @Injectable()
 export class UserService {
   constructor(private dbService: DatabaseService) {}
+
+  private getDbClient(txClient?: DBTransactionClient) {
+    return txClient || this.dbService;
+  }
 
   /**
    * Increments the number of threads saved for a user.
@@ -11,8 +16,11 @@ export class UserService {
    * @param email The email of the user to increment the threadsSaved value for.
    * @returns The new threadsSaved value for the user.
    */
-  public async incrementThreadsSaved(email: string) {
-    const user = await this.dbService.user.upsert({
+  public async incrementThreadsSaved(
+    email: string,
+    txClient?: DBTransactionClient,
+  ) {
+    const user = await this.getDbClient(txClient).user.upsert({
       where: { email },
       update: { threadsSaved: { increment: 1 } },
       create: { email, threadsSaved: 1 },

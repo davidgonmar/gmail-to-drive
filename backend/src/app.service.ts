@@ -5,6 +5,8 @@ import { RequestUser } from './auth/auth.types';
 import { EmailService } from './email/email.service';
 import { GDriveService } from './gdrive/gdrive.service';
 import { v4 as uuid } from 'uuid';
+import { UserService } from './user/user.service';
+import { DatabaseService } from './database/database.service';
 
 @Injectable()
 export class AppService {
@@ -12,6 +14,8 @@ export class AppService {
     private readonly gmailService: GmailService,
     private readonly emailService: EmailService,
     private readonly gDriveService: GDriveService,
+    private readonly userService: UserService,
+    private readonly dbService: DatabaseService,
   ) {}
 
   private getThreadFolderName(subject: string): string {
@@ -28,55 +32,67 @@ export class AppService {
 
   private pdfMimeType = 'application/pdf';
 
+  /**
+   * Saves a thread to Google Drive.
+   * @param dto The data to save the thread.
+   * @param user The user that is saving the thread.
+   * @returns void
+   */
   public async saveThread(
     dto: SaveThreadDto,
     user: RequestUser,
   ): Promise<void> {
-    const { threadId, folderId: parentFolderId } = dto;
+    await this.dbService.$transaction(async (txClient) => {
+      const { threadId, folderId: parentFolderId } = dto;
 
-    Logger.log(`Saving thread ${threadId} to Google Drive`);
+      Logger.log(`Saving thread ${threadId} to Google Drive`);
 
-    const { googleAuthClient } = user;
+      const { googleAuthClient } = user;
 
-    const emailEmls = await this.gmailService.getThreadEmls(
-      dto.threadId,
-      googleAuthClient,
-    );
-
-    // Gets both the pdf and the attachments
-    const thread = await this.emailService.extractEmailsFilesAndData(emailEmls);
-
-    // This will create a folder for this specific thread inside the parent folder
-    const threadFolderId = await this.gDriveService.createFolder(
-      this.getThreadFolderName(thread.subjects[0]),
-      parentFolderId,
-      googleAuthClient,
-    );
-
-    // Upload all attachments to a folder inside the thread folder
-    const attachmentsFolderId = await this.gDriveService.createFolder(
-      this.attachmentsFolderName,
-      threadFolderId,
-      googleAuthClient,
-    );
-    const uploadPromises = thread.attachments.map((attachment) => {
-      return this.gDriveService.uploadFile(
-        attachment.filename || this.getDefaultAttachmentFileName(),
-        attachment.content,
+      const emailEmls = await this.gmailService.getThreadEmls(
+        dto.threadId,
         googleAuthClient,
-        attachment.contentType,
-        attachmentsFolderId,
       );
+
+      // Gets both the pdf and the attachments
+      const thread = await this.emailService.extractEmailsFilesAndData(
+        emailEmls,
+      );
+
+      // This will create a folder for this specific thread inside the parent folder
+      const threadFolderId = await this.gDriveService.createFolder(
+        this.getThreadFolderName(thread.subjects[0]),
+        parentFolderId,
+        googleAuthClient,
+      );
+
+      // Upload all attachments to a folder inside the thread folder
+      const attachmentsFolderId = await this.gDriveService.createFolder(
+        this.attachmentsFolderName,
+        threadFolderId,
+        googleAuthClient,
+      );
+      const uploadPromises = thread.attachments.map((attachment) => {
+        return this.gDriveService.uploadFile(
+          attachment.filename || this.getDefaultAttachmentFileName(),
+          attachment.content,
+          googleAuthClient,
+          attachment.contentType,
+          attachmentsFolderId,
+        );
+      });
+
+      await Promise.all(uploadPromises);
+
+      await this.gDriveService.uploadFile(
+        this.threadFileName,
+        thread.contentPdf,
+        googleAuthClient,
+        this.pdfMimeType,
+        threadFolderId,
+      );
+
+      await this.userService.incrementThreadsSaved(user.email, txClient);
     });
-
-    await Promise.all(uploadPromises);
-
-    await this.gDriveService.uploadFile(
-      this.threadFileName,
-      thread.contentPdf,
-      googleAuthClient,
-      this.pdfMimeType,
-      threadFolderId,
-    );
   }
 }
