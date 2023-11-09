@@ -13,5 +13,8 @@ datasource db {
 model User {
   id           String @id @default(uuid())
   email        String @unique
-  threadsSaved Int    @default(0)
+  lifetimeThreadsSaved Int    @default(0)
+  remainingThreadSaves Int    @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }

@@ -12,10 +12,14 @@ import { GoogleOAuth2Client } from './auth.types';
 
 import { z } from 'zod';
 import { AuthService } from './auth.service';
+import { UserService } from 'src/user/user.service';
 
 @Injectable()
 export class AuthGuard implements CanActivate {
-  constructor(private readonly authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly userService: UserService,
+  ) {}
 
   private googleUserInfoResponseSchema = z.object({
     id: z.string(),
@@ -71,6 +75,12 @@ export class AuthGuard implements CanActivate {
       picture: userInfo.picture,
       locale: userInfo.locale,
     };
+
+    const exisingUser = await this.userService.getUserByEmail(userInfo.email);
+
+    if (!exisingUser) {
+      await this.userService.createUser(userInfo.email);
+    }
     return true;
   }
 }

@@ -2,15 +2,11 @@ import { Controller, Post, Body } from '@nestjs/common';
 import { Auth, User } from './auth/auth.guard';
 import { RequestUser } from './auth/auth.types';
 import { SaveThreadDto } from './dto/save-thread.dto';
-import { UserService } from './user/user.service';
 import { AppService } from './app.service';
 
 @Controller()
 export class AppController {
-  constructor(
-    private readonly userService: UserService,
-    private readonly appService: AppService,
-  ) {}
+  constructor(private readonly appService: AppService) {}
 
   @Auth()
   @Post('/save-thread')

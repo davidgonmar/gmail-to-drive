@@ -18,6 +18,11 @@ import { AppService } from './app.service';
     ConfigModule.forRoot({
       envFilePath: '.env',
       isGlobal: true,
+      load: [
+        () => ({
+          NEW_USER_STARTING_SAVES: 30,
+        }),
+      ],
       validationSchema: Joi.object({
         DATABASE_URL: Joi.string().required(),
         GOOGLE_CLIENT_ID: Joi.string().required(),

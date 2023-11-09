@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { ForbiddenException, Injectable, Logger } from '@nestjs/common';
 import { SaveThreadDto } from './dto/save-thread.dto';
 import { GmailService } from './gmail/gmail.service';
 import { RequestUser } from './auth/auth.types';
@@ -43,6 +43,18 @@ export class AppService {
     user: RequestUser,
   ): Promise<void> {
     await this.dbService.$transaction(async (txClient) => {
+      const canSave = await this.userService.canSaveThreads(
+        user.email,
+        1,
+        txClient,
+      );
+
+      if (!canSave) {
+        throw new ForbiddenException(
+          `User with email ${user.email} does not have enough thread saves left`,
+        );
+      }
+
       const { threadId, folderId: parentFolderId } = dto;
 
       Logger.log(`Saving thread ${threadId} to Google Drive`);
@@ -92,7 +104,7 @@ export class AppService {
         threadFolderId,
       );
 
-      await this.userService.incrementThreadsSaved(user.email, txClient);
+      await this.userService.incrementThreadsSaved(user.email, 1, txClient);
     });
   }
 }
