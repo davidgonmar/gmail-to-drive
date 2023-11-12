@@ -27,6 +27,7 @@ import { AppService } from './app.service';
         DATABASE_URL: Joi.string().required(),
         GOOGLE_CLIENT_ID: Joi.string().required(),
         GOOGLE_CLIENT_SECRET: Joi.string().required(),
+        DEVELOPER_EMAIL: Joi.string().required(),
       }),
     }),
   ],

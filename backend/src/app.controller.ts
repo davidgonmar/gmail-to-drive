@@ -11,12 +11,14 @@ import { SaveThreadDto } from './save-thread.dto';
 import { AppService } from './app.service';
 import { UserResponseDto } from './user-response.dto';
 import { UserService } from './user/user.service';
+import { ConfigService } from '@nestjs/config';
 
 @Controller()
 export class AppController {
   constructor(
     private readonly appService: AppService,
     private readonly userService: UserService,
+    private readonly configService: ConfigService,
   ) {}
 
   @Auth()
@@ -36,5 +38,13 @@ export class AppController {
       throw new ForbiddenException(`Could not find user`);
     }
     return new UserResponseDto(user);
+  }
+
+  @Auth()
+  @Get('/developer-email')
+  async getDeveloperEmail(): Promise<{ developerEmail: string }> {
+    return {
+      developerEmail: this.configService.getOrThrow<string>('DEVELOPER_EMAIL'),
+    };
   }
 }

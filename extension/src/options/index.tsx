@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/popover"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
+import { useDeveloperEmail } from "@/hooks/useDeveloperEmail"
 import { useGDriveFolders } from "@/hooks/useGDriveFolders"
 import { useGoogleAuth } from "@/hooks/useGoogleAuth"
 import { useMe } from "@/hooks/useMe"
@@ -47,6 +48,7 @@ function Opts() {
   const { currentFolder, setCurrentFolderId, isFolderError, isFolderLoading } =
     useGDriveFolders("root")
   const { meData } = useMe()
+  const { developerEmail } = useDeveloperEmail()
 
   return (
     <div className="min-h-screen flex flex-col bg-background items-center">
@@ -213,9 +215,29 @@ function Opts() {
                   You have <b>{meData?.threadSavesLeft} thread saves </b> left.
                 </div>
               </CardContent>
-              <CardFooter>
-                The number is getting low?&nbsp;
-                <b>Contact us, and we will work something out</b>
+              <CardFooter className="flex flex-col content-start">
+                <div className="text-base mb-2">
+                  The number is getting low?&nbsp;
+                  <b>
+                    Contact us at{" "}
+                    <a
+                      href={`mailto:${developerEmail}?subject=Thread saves`}
+                      className="text-blue-500 hover:underline ">
+                      {developerEmail}
+                    </a>
+                    , and we will work something out
+                  </b>
+                </div>
+                <Button
+                  variant="outline"
+                  className="mt-2 w-full"
+                  onClick={() => {
+                    chrome.tabs.create({
+                      url: "mailto:" + developerEmail
+                    })
+                  }}>
+                  Contact us
+                </Button>
               </CardFooter>
             </Card>
           </div>

@@ -11,7 +11,6 @@ const PopoverContent = React.forwardRef<
   React.ComponentPropsWithoutRef<typeof PopoverPrimitive.Content>
 >(({ className, align = "center", sideOffset = 4, ...props }, ref) => (
   <PopoverPrimitive.Content
-    onInteractOutside={(e) => e.preventDefault()}
     ref={ref}
     align={align}
     sideOffset={sideOffset}
