@@ -1,7 +1,7 @@
 import { Controller, Post, Body } from '@nestjs/common';
 import { Auth, User } from './auth/auth.guard';
 import { RequestUser } from './auth/auth.types';
-import { SaveThreadDto } from './dto/save-thread.dto';
+import { SaveThreadDto } from './save-thread.dto';
 import { AppService } from './app.service';
 
 @Controller()

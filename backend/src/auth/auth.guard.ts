@@ -81,6 +81,7 @@ export class AuthGuard implements CanActivate {
     if (!exisingUser) {
       await this.userService.createUser(userInfo.email);
     }
+
     return true;
   }
 }

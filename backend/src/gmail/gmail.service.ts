@@ -1,15 +1,12 @@
 import { google } from 'googleapis';
-import { AuthService } from 'src/auth/auth.service';
 import { Injectable } from '@nestjs/common';
 import { GoogleOAuth2Client } from 'src/auth/auth.types';
 @Injectable()
 export class GmailService {
-  constructor(private authService: AuthService) {}
-
   /**
    * Get the emails in a thread, in EML format.
    * @param threadId The ID of the thread to get emails from.
-   * @param sessionToken The session token of the user.
+   * @param googleAuthClient The Google OAuth2 client to use to get the emails.
    * @returns The emails in the thread, in EML format.
    */
   async getThreadEmls(threadId: string, googleAuthClient: GoogleOAuth2Client) {

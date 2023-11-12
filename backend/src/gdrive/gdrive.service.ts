@@ -1,5 +1,4 @@
 import { google, drive_v3 as driveV3 } from 'googleapis';
-import { AuthService } from 'src/auth/auth.service';
 import { Injectable } from '@nestjs/common';
 import { Readable } from 'stream';
 import { Logger } from '@nestjs/common';
@@ -7,14 +6,22 @@ import { GoogleOAuth2Client } from 'src/auth/auth.types';
 
 @Injectable()
 export class GDriveService {
-  constructor(private authService: AuthService) {}
-
+  /**
+   * Uploads a file to Google Drive.
+   * @param fileName The name of the file to upload.
+   * @param file The file to upload.
+   * @param googleAuthClient The Google OAuth2 client to use to upload the file.
+   * @param mimeType The MIME type of the file to upload.
+   * @param folderId The ID of the folder to upload the file to.
+   * @returns void
+   * @throws Error if the file could not be uploaded.
+   */
   async uploadFile(
     fileName: string,
     file: Buffer,
     googleAuthClient: GoogleOAuth2Client,
     mimeType: string,
-    folderId?: string,
+    folderId: string,
   ): Promise<void> {
     const fileMetadata: driveV3.Schema$File = {
       name: fileName,
@@ -39,6 +46,14 @@ export class GDriveService {
     Logger.log('File uploaded:', response.data);
   }
 
+  /**
+   * Creates a folder in Google Drive.
+   * @param folderName The name of the folder to create.
+   * @param folderParentId The ID of the parent folder to create the folder in.
+   * @param googleAuthClient The Google OAuth2 client to use to create the folder.
+   * @returns The ID of the created folder.
+   * @throws Error if the folder could not be created.
+   */
   async createFolder(
     folderName: string,
     folderParentId: string,
