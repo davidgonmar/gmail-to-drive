@@ -46,6 +46,7 @@ interface PersonalInfo {
   picture: string
   locale: string
 }
+
 export const useGoogleAuth = () => {
   const [token, setToken] = useStorage<string | null>(AUTH_TOKEN_KEY, null)
   const [personalInfo, setPersonalInfo] = useState<PersonalInfo | null>(null)

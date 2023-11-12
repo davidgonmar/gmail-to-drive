@@ -1,19 +1,40 @@
-import { Controller, Post, Body } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  ForbiddenException,
+} from '@nestjs/common';
 import { Auth, User } from './auth/auth.guard';
 import { RequestUser } from './auth/auth.types';
 import { SaveThreadDto } from './save-thread.dto';
 import { AppService } from './app.service';
+import { UserResponseDto } from './user-response.dto';
+import { UserService } from './user/user.service';
 
 @Controller()
 export class AppController {
-  constructor(private readonly appService: AppService) {}
+  constructor(
+    private readonly appService: AppService,
+    private readonly userService: UserService,
+  ) {}
 
   @Auth()
   @Post('/save-thread')
   async saveThread(
-    @User() user: RequestUser,
+    @User() reqUser: RequestUser,
     @Body() dto: SaveThreadDto,
   ): Promise<void> {
-    await this.appService.saveThread(dto, user);
+    await this.appService.saveThread(dto, reqUser);
+  }
+
+  @Auth()
+  @Get('/users/me')
+  async getUser(@User() reqUser: RequestUser): Promise<UserResponseDto> {
+    const user = await this.userService.getUserByEmail(reqUser.email);
+    if (!user) {
+      throw new ForbiddenException(`Could not find user`);
+    }
+    return new UserResponseDto(user);
   }
 }

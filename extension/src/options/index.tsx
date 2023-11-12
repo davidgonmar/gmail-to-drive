@@ -3,6 +3,14 @@ import googleIcon from "data-base64:assets/google-icon.png"
 import "@/style.css"
 
 import { Button } from "@/components/ui/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import {
@@ -14,6 +22,7 @@ import { ScrollArea } from "@/components/ui/scroll-area"
 import { Separator } from "@/components/ui/separator"
 import { useGDriveFolders } from "@/hooks/useGDriveFolders"
 import { useGoogleAuth } from "@/hooks/useGoogleAuth"
+import { useMe } from "@/hooks/useMe"
 import { useSaveFolder } from "@/hooks/useSaveFolder"
 import { Avatar, AvatarFallback, AvatarImage } from "@radix-ui/react-avatar"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
@@ -37,6 +46,7 @@ function Opts() {
   const { saveFolder, setSaveFolder } = useSaveFolder()
   const { currentFolder, setCurrentFolderId, isFolderError, isFolderLoading } =
     useGDriveFolders("root")
+  const { meData } = useMe()
 
   return (
     <div className="min-h-screen flex flex-col bg-background items-center">
@@ -111,7 +121,7 @@ function Opts() {
               onOpenChange={(open) => setIsPopoverOpen(open)}>
               <PopoverTrigger asChild>
                 <Button variant="outline">
-                  Tus emails se guardarán en la carpeta
+                  Your emails will be saved to
                   <span className="font-bold  ms-2">{saveFolder.name}</span>
                 </Button>
               </PopoverTrigger>
@@ -189,6 +199,25 @@ function Opts() {
                 </ScrollArea>
               </PopoverContent>
             </Popover>
+            <Separator className="my-5" />
+            <Card>
+              <CardHeader>
+                <CardTitle>Your saves</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="mb-2 text-base">
+                  You have saved {meData?.lifetimeThreadsSaved} threads in
+                  total.
+                </div>
+                <div className="mb-2 text-base">
+                  You have <b>{meData?.threadSavesLeft} thread saves </b> left.
+                </div>
+              </CardContent>
+              <CardFooter>
+                The number is getting low?&nbsp;
+                <b>Contact us, and we will work something out</b>
+              </CardFooter>
+            </Card>
           </div>
         )}
       </div>
