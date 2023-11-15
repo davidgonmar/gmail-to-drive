@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { Toaster } from "@/components/ui/toaster"
 import { toast } from "@/components/ui/use-toast"
-import { useGoogleAuth, useSaveFolder, useSaveThread } from "@/hooks"
+import { useGoogleAuth, useSaveFolder, useSaveThreads } from "@/hooks"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import driveIcon from "data-base64:assets/drive-icon.png"
 import cssText from "data-text:@/style.css"
@@ -41,7 +41,7 @@ const navigateToOptionsPage = async () => {
 
 function SaveButtonPopup() {
   const { saveFolder } = useSaveFolder()
-  const saveThread = useSaveThread()
+  const saveThread = useSaveThreads()
   const _ = useGoogleAuth()
 
   const saveToGoogleDrive = async () => {
@@ -49,7 +49,7 @@ function SaveButtonPopup() {
     if (!threadId) return
     saveThread.mutate(
       {
-        threadId,
+        threadIds: [threadId],
         folderId: saveFolder.id
       },
       {

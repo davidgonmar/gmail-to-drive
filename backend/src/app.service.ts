@@ -56,14 +56,14 @@ export class AppService {
           );
         }
 
-        const { threadId, folderId: parentFolderId } = dto;
+        const { threadIds, folderId: parentFolderId } = dto;
 
-        Logger.log(`Saving thread ${threadId} to Google Drive`);
+        Logger.log(`Saving thread ${threadIds[0]} to Google Drive`);
 
         const { googleAuthClient } = user;
 
         const emailEmls = await this.gmailService.getThreadEmls(
-          dto.threadId,
+          dto.threadIds[0],
           googleAuthClient,
         );
 

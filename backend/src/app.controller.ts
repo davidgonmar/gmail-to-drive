@@ -22,7 +22,7 @@ export class AppController {
   ) {}
 
   @Auth()
-  @Post('/save-thread')
+  @Post('/save-threads')
   async saveThread(
     @User() reqUser: RequestUser,
     @Body() dto: SaveThreadDto,

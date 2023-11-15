@@ -1,8 +1,8 @@
 import { IsString } from 'class-validator';
 
 export class SaveThreadDto {
-  @IsString()
-  threadId: string;
+  @IsString({ each: true })
+  threadIds: string[];
 
   @IsString()
   folderId: string;
